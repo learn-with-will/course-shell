@@ -52,10 +52,12 @@ const CALLOUTS: Record<string, string> = {
 /**
  * A first code line that only names the block's file, in the comment syntax of its language:
  * `// src/app/app.ts`, `<!-- src/app/app.html -->`, a CSS block comment, or `# setup.sh`.
+ * The file name needs an extension, unless it is a dotfile (`# .dockerignore`, `# .env`) or one
+ * of the usual extension-less names (`# Dockerfile`, `# Containerfile`, `# Makefile`).
  * An optional note in brackets follows the path: `// src/app/app.ts (changed parts)`.
  */
 const FILE_COMMENT =
-  /^\s*(?:\/\/|<!--|\/\*|#)\s*((?:[\w.@-]+\/)*[\w.@-]+\.[a-z0-9]+)(?:\s+\(([^)]*)\))?\s*(?:-->|\*\/)?\s*$/i;
+  /^\s*(?:\/\/|<!--|\/\*|#)\s*((?:[\w.@-]+\/)*(?:[\w.@-]+\.[a-z0-9]+|\.[a-z][\w.-]*|Dockerfile|Containerfile|Makefile))(?:\s+\(([^)]*)\))?\s*(?:-->|\*\/)?\s*$/i;
 
 const FILE_ICON =
   '<svg class="code-tab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">' +
