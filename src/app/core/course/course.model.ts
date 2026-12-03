@@ -69,4 +69,8 @@ export interface CourseConfig {
   kinds: CourseKind[];
   /** False for a course with no code languages; code-only styling is then left out. */
   hasCode: boolean;
+  /** "language": adjacent unnamed code blocks in different languages become language tabs. */
+  codeTabs?: 'file' | 'language';
+  /** The Learning Portal landing page, linked from the header and footer; null hides the link. */
+  portalUrl?: string | null;
 }

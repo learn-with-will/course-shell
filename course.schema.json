@@ -27,6 +27,20 @@
       "enum": ["bites", "guided"],
       "description": "Course format: \"bites\" (default) or \"guided\"."
     },
+    "portalUrl": {
+      "type": ["string", "null"],
+      "description": "Where the \"All courses\" link in the header and footer goes. Defaults to the Learning Portal (https://learn-with-will.github.io/); null hides the link."
+    },
+    "codeTabs": {
+      "type": "string",
+      "enum": ["file", "language"],
+      "description": "\"file\" (default): code blocks that name their file are grouped into file tabs. \"language\": unnamed code blocks in different languages that follow each other directly become one block with a tab per language; the learner's choice applies to the whole page and is remembered."
+    },
+    "lessonSections": {
+      "type": "string",
+      "enum": ["fixed", "free"],
+      "description": "Guided format only. \"fixed\" (default): concept and how-to lessons open with \"Why you need it\" and end with \"Recap\". \"free\": the course chooses its own sections."
+    },
     "tracks": {
       "type": "array",
       "description": "Tracks in order for guided format.",

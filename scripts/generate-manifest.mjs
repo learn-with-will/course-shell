@@ -106,18 +106,22 @@ export function extractCodeBlocks(body) {
   const blocks = [];
   const lines = body.split('\n');
   let current = null;
+  // `follows`: only blank lines separate this block from the previous one.
+  let gapIsBlank = false;
   for (const line of lines) {
     const fence = /^\s*```(\S*)/.exec(line);
     if (fence) {
       if (current) {
-        blocks.push({ lang: current.lang, lines: current.body.length, text: current.body.join('\n') });
+        blocks.push({ lang: current.lang, lines: current.body.length, text: current.body.join('\n'), follows: current.follows });
         current = null;
+        gapIsBlank = true;
       } else {
-        current = { lang: fence[1], body: [] };
+        current = { lang: fence[1], body: [], follows: gapIsBlank && blocks.length > 0 };
       }
       continue;
     }
     if (current) current.body.push(line.replace(/\r$/, ''));
+    else if (line.trim()) gapIsBlank = false;
   }
   return blocks;
 }
@@ -140,7 +144,7 @@ export function estimateMinutes(words, codeLines) {
  * Measures a lesson body: words, code lines and the derived reading time.
  * A diagram's labels are read like prose, so they count as words; its markup does not.
  */
-export function analyzeBody(body) {
+export function analyzeBody(body, { languageTabs = false } = {}) {
   const blocks = extractCodeBlocks(body);
   let diagramWords = 0;
   for (const b of blocks.filter((b) => DIAGRAM_LANGS.has(b.lang))) {
@@ -151,10 +155,23 @@ export function analyzeBody(body) {
     }
   }
   const words = countWords(body) + diagramWords;
-  const codeLines = blocks
-    .filter((b) => !DIAGRAM_LANGS.has(b.lang))
-    .reduce((n, b) => n + b.text.split('\n').filter((l) => l.trim()).length, 0);
-  return { words, blocks, codeLines, minutes: estimateMinutes(words, codeLines) };
+  // With language tabs, the blocks of one tab group are the same code in several languages:
+  // the reader reads one of them, so only the first counts toward reading time.
+  const FILE_LINE = /^\s*(?:\/\/|<!--|\/\*|#)\s*[\w.@/-]+\.[a-z0-9]+\s*(?:\(|-->|\*\/|$)/i;
+  const read = [];
+  let group = null;
+  for (const b of blocks.filter((b) => !DIAGRAM_LANGS.has(b.lang))) {
+    const unnamed = !FILE_LINE.test(b.text.split('\n', 1)[0]);
+    if (languageTabs && unnamed && b.follows && group && !group.has(b.lang)) {
+      group.add(b.lang);
+      continue;
+    }
+    group = unnamed ? new Set([b.lang]) : null;
+    read.push(b);
+  }
+  const codeLines = read.reduce((n, b) => n + b.text.split('\n').filter((l) => l.trim()).length, 0);
+  // codeGroups: code blocks as the reader sees them (a language-tab group counts once).
+  return { words, blocks, codeLines, codeGroups: read.length, minutes: estimateMinutes(words, codeLines) };
 }
 
 /** Parses a JSON file; a missing file gives `fallback` when one is passed. */
@@ -171,12 +188,13 @@ export function readLessonFiles(paths) {
   } catch {
     /* no lessons yet */
   }
+  const languageTabs = readJson(paths.config, {}).codeTabs === 'language';
   return files.sort().map((file) => {
     const raw = readFileSync(resolve(paths.lessons, file), 'utf8');
     try {
       const { block, body } = splitFrontMatter(raw);
       const meta = parseFrontMatter(block);
-      return { file, meta, body, stats: analyzeBody(body), error: null };
+      return { file, meta, body, stats: analyzeBody(body, { languageTabs }), error: null };
     } catch (e) {
       return { file, meta: {}, body: '', stats: null, error: e.message };
     }

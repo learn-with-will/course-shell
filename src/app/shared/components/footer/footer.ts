@@ -21,6 +21,9 @@ import { UNIT, UNITS, UNITS_TITLE } from '../../../core/models/lesson.model';
           <a routerLink="/lessons" class="rounded hover:text-ink-900 dark:hover:text-white">All {{ units }}</a>
           <a routerLink="/quiz" class="rounded hover:text-ink-900 dark:hover:text-white">Quiz</a>
           <a routerLink="/random" class="rounded hover:text-ink-900 dark:hover:text-white">Surprise me</a>
+          @if (portalUrl) {
+            <a [href]="portalUrl" class="rounded hover:text-ink-900 dark:hover:text-white">All courses</a>
+          }
         </nav>
       </div>
     </footer>
@@ -31,4 +34,5 @@ export class Footer {
   protected readonly units = UNITS;
   protected readonly unitsTitle = UNITS_TITLE;
   protected readonly siteName = COURSE.name;
+  protected readonly portalUrl = COURSE.portalUrl ?? null;
 }

@@ -28,6 +28,8 @@ export class Navbar {
   private readonly router = inject(Router);
 
   protected readonly siteName = COURSE.name;
+  /** The Learning Portal landing page (all courses), or null when the course hides the link. */
+  protected readonly portalUrl = COURSE.portalUrl ?? null;
   protected readonly total = computed(() => this.course.lessons().length);
 
   /** Shown on the search button; Mac users expect ⌘ rather than Ctrl. */

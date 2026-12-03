@@ -69,6 +69,38 @@ interface CodeFile {
   code: HTMLElement;
   path?: string;
   note?: string;
+  /** Prism language of an unnamed block, set only when the course uses language tabs. */
+  lang?: string;
+}
+
+/** Tab labels for course.json `"codeTabs": "language"`. Unknown languages show their Prism name. */
+const LANGUAGE_NAMES: Record<string, string> = {
+  python: 'Python',
+  typescript: 'TypeScript',
+  javascript: 'JavaScript',
+  java: 'Java',
+  cpp: 'C++',
+  c: 'C',
+  csharp: 'C#',
+  go: 'Go',
+  rust: 'Rust',
+  kotlin: 'Kotlin',
+  swift: 'Swift',
+  ruby: 'Ruby',
+  php: 'PHP',
+  sql: 'SQL',
+  bash: 'Bash',
+};
+
+/** Where the learner's chosen code language is remembered between lessons. */
+const CODE_LANGUAGE_KEY = `${COURSE.id}:code-language`;
+
+function readCodeLanguage(): string | null {
+  try {
+    return localStorage.getItem(CODE_LANGUAGE_KEY);
+  } catch {
+    return null;
+  }
 }
 
 let nextCodeGroup = 0;
@@ -120,6 +152,8 @@ export class LessonPage {
   protected readonly loading = signal(true);
   protected readonly notFound = signal(false);
   protected readonly subject = COURSE.subject;
+  /** One callback per language-tab group on the page: shows that language's tab. */
+  private languageGroups: ((lang: string) => void)[] = [];
 
   protected readonly learned = computed(() => {
     const l = this.lesson();
@@ -281,6 +315,8 @@ export class LessonPage {
    */
   private enhanceCode(root: Element): void {
     const blocks: CodeFile[][] = [];
+    const languageTabs = COURSE.codeTabs === 'language';
+    this.languageGroups = [];
     root.querySelectorAll('pre').forEach((pre) => {
       if (pre.parentElement?.classList.contains('code-block')) return;
       const code = pre.querySelector('code');
@@ -289,11 +325,16 @@ export class LessonPage {
       const firstLine = (code.textContent ?? '').split('\n', 1)[0];
       const file = FILE_COMMENT.exec(firstLine);
       if (file) dropLeadingText(code, firstLine.length + 1);
-      const item: CodeFile = { pre, code, path: file?.[1], note: file?.[2] };
+      const lang = languageTabs && !file ? /\blanguage-([\w-]+)/.exec(code.className)?.[1] : undefined;
+      const item: CodeFile = { pre, code, path: file?.[1], note: file?.[2], lang };
 
+      // With language tabs, unnamed blocks in different languages that follow each other
+      // directly are one solution written in several languages.
       const run = blocks.at(-1);
       const last = run?.at(-1);
-      if (run && last?.path && item.path && last.pre.nextElementSibling === pre) run.push(item);
+      const adjacent = last?.pre.nextElementSibling === pre;
+      if (run && last?.path && item.path && adjacent) run.push(item);
+      else if (run && last?.lang && item.lang && adjacent && !run.some((f) => f.lang === item.lang)) run.push(item);
       else blocks.push([item]);
     });
     blocks.forEach((files) => this.buildCodeBlock(files));
@@ -308,7 +349,8 @@ export class LessonPage {
     let active = 0;
     const copy = this.copyButton(() => files[active].code.textContent ?? '');
 
-    if (!files[0].path) {
+    const byLanguage = !files[0].path && files.length > 1;
+    if (!files[0].path && !byLanguage) {
       wrapper.append(files[0].pre, copy);
       return;
     }
@@ -330,7 +372,7 @@ export class LessonPage {
     // Several files: a tab list, one panel per file, only the chosen one visible.
     const groupId = `code-${nextCodeGroup++}`;
     strip.setAttribute('role', 'tablist');
-    strip.setAttribute('aria-label', 'Files');
+    strip.setAttribute('aria-label', byLanguage ? 'Languages' : 'Files');
     const tabs = files.map((file, i) => {
       const tab = this.codeTab('button', file) as HTMLButtonElement;
       tab.type = 'button';
@@ -357,8 +399,27 @@ export class LessonPage {
       });
       if (focus) tabs[index].focus();
     };
+    if (byLanguage) {
+      // Picking a language switches every group on the page and is remembered.
+      const selectLanguage = (lang: string): void => {
+        const index = files.findIndex((f) => f.lang === lang);
+        if (index !== -1) select(index);
+      };
+      this.languageGroups.push(selectLanguage);
+      tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => {
+          const lang = files[i].lang ?? '';
+          try {
+            localStorage.setItem(CODE_LANGUAGE_KEY, lang);
+          } catch {
+            /* private mode: the choice lasts for this page only */
+          }
+          this.languageGroups.forEach((apply) => apply(lang));
+        });
+      });
+    }
     tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => select(i));
+      if (!byLanguage) tab.addEventListener('click', () => select(i));
       tab.addEventListener('keydown', (event) => {
         const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
         if (!step) return;
@@ -366,7 +427,8 @@ export class LessonPage {
         select((i + step + tabs.length) % tabs.length, true);
       });
     });
-    select(0);
+    const preferred = byLanguage ? files.findIndex((f) => f.lang === readCodeLanguage()) : -1;
+    select(preferred === -1 ? 0 : preferred);
   }
 
   /** A Copy button that copies whatever `text()` returns at the time of the click. */
@@ -394,6 +456,15 @@ export class LessonPage {
 
   /** One editor tab: file icon, file name, then its folder and any note, muted. */
   private codeTab(tag: 'div' | 'button', file: CodeFile): HTMLElement {
+    if (!file.path && file.lang) {
+      const tab = document.createElement(tag);
+      tab.className = 'code-tab code-tab-language';
+      const name = document.createElement('span');
+      name.className = 'code-tab-name';
+      name.textContent = LANGUAGE_NAMES[file.lang] ?? file.lang;
+      tab.appendChild(name);
+      return tab;
+    }
     const path = file.path ?? '';
     const slash = path.lastIndexOf('/');
     const tab = document.createElement(tag);

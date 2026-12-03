@@ -125,6 +125,8 @@ export function prepareCourse(courseDir) {
     home: course.home,
     kinds: course.kinds,
     hasCode: course.codeLanguages.length > 0,
+    codeTabs: course.codeTabs,
+    portalUrl: course.portalUrl,
   };
   writeIfChanged(
     resolve(generatedDir, 'course.ts'),

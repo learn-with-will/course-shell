@@ -126,7 +126,7 @@ export function checkBiteBody({ where, body, stats, prose, teachesCode, allowedF
     );
 }
 
-export function checkGuidedLesson({ where, meta, body, stats, prose, teachesCode, allowedFences, topicById, trackById, contentDir, fail }) {
+export function checkGuidedLesson({ where, meta, body, stats, prose, teachesCode, allowedFences, topicById, trackById, contentDir, fail, freeSections = false }) {
   const kindDef = GUIDED_KINDS[meta.kind];
   if (!kindDef) {
     fail(where, `kind "${meta.kind}" not one of concept, task, build, troubleshoot`);
@@ -136,7 +136,11 @@ export function checkGuidedLesson({ where, meta, body, stats, prose, teachesCode
   if (/^# .+$/m.test(prose)) fail(where, 'no H1 in the body — the title comes from front-matter');
 
   const h2s = [...prose.matchAll(/^## (.+?)\s*$/gm)].map((m) => m[1]);
-  if (kindDef.open) {
+  if (kindDef.open && freeSections) {
+    // course.json "lessonSections": "free" — the course picks its own "##" sections.
+    const dupes = h2s.filter((h, i) => h2s.indexOf(h) !== i);
+    if (dupes.length) fail(where, `section used twice: "## ${dupes[0]}"`);
+  } else if (kindDef.open) {
     if (h2s.length && h2s[0] !== kindDef.first) fail(where, `the first section must be "## ${kindDef.first}"`);
     if (h2s.length && h2s.at(-1) !== 'Recap') fail(where, 'the last section must be "## Recap"');
     const dupes = h2s.filter((h, i) => h2s.indexOf(h) !== i);
@@ -154,7 +158,7 @@ export function checkGuidedLesson({ where, meta, body, stats, prose, teachesCode
       }
     }
   }
-  for (const s of kindDef.required) {
+  for (const s of freeSections && kindDef.open ? [] : kindDef.required) {
     if (!h2s.includes(s)) fail(where, `missing section "## ${s}"`);
   }
 
@@ -190,7 +194,8 @@ export function checkGuidedLesson({ where, meta, body, stats, prose, teachesCode
       fail(where, `${d.lang} diagram: ${e.message}`);
     }
   }
-  if (code.length > maxCode) fail(where, `${code.length} code blocks (max ${maxCode})`);
+  const codeCount = stats.codeGroups ?? code.length;
+  if (codeCount > maxCode) fail(where, `${codeCount} code blocks (max ${maxCode})`);
   if (diagrams.length > GUIDED_MAX_DIAGRAMS) fail(where, `${diagrams.length} diagrams (max ${GUIDED_MAX_DIAGRAMS})`);
   if (teachesCode && (meta.kind === 'task' || isBuild) && code.length === 0) {
     fail(where, 'needs at least one code block');
@@ -458,6 +463,7 @@ export function validateCourse(courseDir, { strict = false } = {}) {
         trackById,
         contentDir: paths.content,
         fail,
+        freeSections: course.lessonSections === 'free',
       });
     } else {
       checkBiteBody({

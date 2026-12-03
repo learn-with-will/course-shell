@@ -149,6 +149,9 @@ export function scaleFrom(color) {
   };
 }
 
+/** The Learning Portal landing page every course links back to. */
+const DEFAULT_PORTAL_URL = 'https://learn-with-will.github.io/';
+
 // ---- Checking --------------------------------------------------------------
 
 const isText = (v) => typeof v === 'string' && v.trim() !== '';
@@ -217,6 +220,12 @@ export function checkCourseJson(raw, dir) {
     asset('favicon', ['.ico', '.svg', '.png']);
   }
 
+  if (raw.portalUrl !== undefined && raw.portalUrl !== null && !/^(https?:\/\/|\/)/.test(String(raw.portalUrl)))
+    bad('portalUrl: an http(s) URL or a path starting with "/", or null to hide the link');
+  if (raw.codeTabs !== undefined && !['file', 'language'].includes(raw.codeTabs))
+    bad('codeTabs: "file" or "language"');
+  if (raw.lessonSections !== undefined && !['fixed', 'free'].includes(raw.lessonSections))
+    bad('lessonSections: "fixed" or "free"');
   const languages = raw.codeLanguages ?? [];
   if (!Array.isArray(languages) || !languages.every(isText)) {
     bad('codeLanguages: must be a list of language names, such as ["typescript", "bash"]');
@@ -306,6 +315,9 @@ export function normalizeCourse(raw) {
     },
     kinds: raw.kinds ?? (isGuided ? DEFAULT_GUIDED_KINDS : DEFAULT_KINDS),
     codeLanguages: raw.codeLanguages ?? [],
+    codeTabs: raw.codeTabs ?? 'file',
+    portalUrl: raw.portalUrl === undefined ? DEFAULT_PORTAL_URL : raw.portalUrl,
+    lessonSections: raw.lessonSections ?? 'fixed',
   };
 }
 
