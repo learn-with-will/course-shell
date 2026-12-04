@@ -3,22 +3,21 @@
 >
   <nav class="mx-auto flex h-17 max-w-7xl items-center gap-1.5 px-4 sm:gap-2 sm:px-6" aria-label="Main">
     @if (portalUrl) {
-      <!-- Back to the Learning Portal, where every course is listed. -->
+      <!--
+        Breadcrumb: Learning Portal / this course. The portal is the parent of
+        every course, so its mark leads back to the list of all courses. On narrow
+        screens (and beside the full desktop links at lg) only the mark shows.
+      -->
       <a
         [href]="portalUrl"
-        class="btn-icon h-10 w-10 shrink-0 sm:flex sm:w-auto sm:gap-1.5 sm:px-2.5 sm:text-sm sm:font-medium"
-        aria-label="All courses: back to the Learning Portal"
+        class="group/portal -ml-1.5 flex h-10 shrink-0 items-center gap-2 rounded-lg px-1.5 text-sm font-medium text-ink-500 transition duration-200 hover:text-ink-900 dark:text-ink-400 dark:hover:text-white"
+        aria-label="Learning Portal: all courses"
         title="All courses"
       >
-        <svg class="h-[1.125rem] w-[1.125rem]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="7" rx="1.5" />
-          <rect x="14" y="3" width="7" height="7" rx="1.5" />
-          <rect x="3" y="14" width="7" height="7" rx="1.5" />
-          <rect x="14" y="14" width="7" height="7" rx="1.5" />
-        </svg>
-        <span class="hidden sm:inline">All courses</span>
+        <app-portal-mark class="h-4 w-4 transition duration-300 group-hover/portal:-rotate-12" />
+        <span class="hidden whitespace-nowrap sm:inline lg:hidden xl:inline">Learning Portal</span>
       </a>
-      <span class="mx-0.5 hidden h-6 w-px shrink-0 bg-ink-200 sm:block dark:bg-ink-800" aria-hidden="true"></span>
+      <span class="mr-1.5 shrink-0 text-lg font-light text-ink-300 select-none dark:text-ink-700" aria-hidden="true">/</span>
     }
     <a routerLink="/" class="group mr-1.5 flex min-w-0 shrink items-center gap-2.5 rounded-xl py-1 sm:mr-3">
       <app-brand-mark class="h-7.5 w-7.5 shrink-0 transition duration-300 group-hover:-rotate-12" />

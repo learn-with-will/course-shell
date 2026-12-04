@@ -5,6 +5,7 @@ import { CourseService } from '../../../core/services/course.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { AccountMenu } from '../account-menu/account-menu';
 import { BrandMark } from '../brand-mark/brand-mark';
+import { PortalMark } from '../portal-mark/portal-mark';
 import { UNIT, UNITS, UNITS_TITLE } from '../../../core/models/lesson.model';
 
 /** The id of the search box on the lessons page, which Ctrl/⌘ K focuses. */
@@ -12,7 +13,7 @@ export const LESSON_SEARCH_ID = 'lesson-search';
 
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink, RouterLinkActive, BrandMark, AccountMenu],
+  imports: [RouterLink, RouterLinkActive, BrandMark, PortalMark, AccountMenu],
   templateUrl: './navbar.html',
   // `contents`: a sticky element only sticks within its parent box. As a block,
   // this host would be exactly the header's height, so the header would scroll

@@ -2,11 +2,12 @@ import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { COURSE } from '../../../core/course/course';
 import { BrandMark } from '../brand-mark/brand-mark';
+import { PortalMark } from '../portal-mark/portal-mark';
 import { UNIT, UNITS, UNITS_TITLE } from '../../../core/models/lesson.model';
 
 @Component({
   selector: 'app-footer',
-  imports: [BrandMark, RouterLink],
+  imports: [BrandMark, PortalMark, RouterLink],
   template: `
     <footer class="mx-auto w-full max-w-7xl px-4 pt-20 pb-28 sm:px-6 lg:pb-12">
       <div
@@ -22,7 +23,11 @@ import { UNIT, UNITS, UNITS_TITLE } from '../../../core/models/lesson.model';
           <a routerLink="/quiz" class="rounded hover:text-ink-900 dark:hover:text-white">Quiz</a>
           <a routerLink="/random" class="rounded hover:text-ink-900 dark:hover:text-white">Surprise me</a>
           @if (portalUrl) {
-            <a [href]="portalUrl" class="rounded hover:text-ink-900 dark:hover:text-white">All courses</a>
+            <a [href]="portalUrl" class="group/portal flex items-center gap-1.5 rounded hover:text-ink-900 dark:hover:text-white">
+              Part of
+              <app-portal-mark class="h-3.5 w-3.5 transition duration-300 group-hover/portal:-rotate-12" />
+              <span class="font-semibold text-ink-700 group-hover/portal:text-ink-900 dark:text-ink-200 dark:group-hover/portal:text-white">Learning Portal</span>
+            </a>
           }
         </nav>
       </div>
