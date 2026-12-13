@@ -21,6 +21,7 @@ const MAX_MINUTES = 5;
 const MIN_QUESTIONS_PER_TOPIC = 8;
 const QUESTION_TYPES = ['single-choice', 'multiple-choice', 'fill-blank', 'ordering', 'match-pair'];
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const YOUTUBE_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 const IMAGE_EXTENSIONS = /\.(svg|png|jpe?g|webp)$/i;
 const MAX_IMAGE_BYTES = 200 * 1024;
 
@@ -384,6 +385,15 @@ export function validateCourse(courseDir, { strict = false } = {}) {
     }
     if (!Array.isArray(meta.tags) || meta.tags.length < 1 || meta.tags.length > 6)
       fail(where, `tags: need 1–6 (got ${Array.isArray(meta.tags) ? meta.tags.length : 0})`);
+
+    // Optional explainer video: the YouTube id, and its length for the "Watch the N-minute version" card.
+    if (meta.youtube !== undefined && !YOUTUBE_ID_RE.test(String(meta.youtube)))
+      fail(where, `youtube: "${meta.youtube}" is not a YouTube video id (11 letters, digits, - or _)`);
+    if (meta.youtubeLength !== undefined) {
+      if (meta.youtube === undefined) fail(where, 'youtubeLength: set youtube too');
+      if (!/^\d{1,2}:[0-5]\d$/.test(String(meta.youtubeLength)))
+        fail(where, `youtubeLength: "${meta.youtubeLength}" must be m:ss, e.g. 3:10`);
+    }
 
     if (isGuided) {
       if (!meta.goal) {

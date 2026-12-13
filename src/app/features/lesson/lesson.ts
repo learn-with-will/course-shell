@@ -23,6 +23,7 @@ import { ProgressService } from '../../core/services/progress.service';
 import { COURSE } from '../../core/course/course';
 import { KIND_CHIPS, KIND_LABELS, Lesson, LessonMeta } from '../../core/models/lesson.model';
 import { RelatedLessons } from '../../shared/components/related-lessons/related-lessons';
+import { LessonVideo } from './lesson-video';
 import { Diagram } from '../../shared/diagram/diagram';
 import { DiagramSpec, isDiagramKind, parseDiagram } from '../../shared/diagram/diagram-parser';
 
@@ -129,7 +130,7 @@ const LIST_SECTIONS: Record<string, string[]> = {
 
 @Component({
   selector: 'app-lesson-page',
-  imports: [RouterLink, MarkdownComponent, RelatedLessons],
+  imports: [RouterLink, MarkdownComponent, RelatedLessons, LessonVideo],
   templateUrl: './lesson.html',
   host: { '(window:scroll)': 'onScroll()', '(window:resize)': 'onScroll()' },
 })

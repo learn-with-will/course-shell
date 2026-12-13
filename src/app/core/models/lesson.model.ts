@@ -60,6 +60,10 @@ export interface LessonMeta {
   requires?: string[];
   api?: string[];
   aliases?: string[];
+  /** YouTube video id of the lesson's optional explainer video. */
+  youtube?: string;
+  /** That video's length as m:ss, e.g. "3:10". */
+  youtubeLength?: string;
 }
 
 /** Maps one of the old long lessons to the bites that replaced it. */

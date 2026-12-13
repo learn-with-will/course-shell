@@ -259,6 +259,8 @@ export function buildManifest(paths) {
         file: `lessons/${file}`,
       };
       if (meta.since) entry.since = String(meta.since);
+      if (meta.youtube) entry.youtube = String(meta.youtube);
+      if (meta.youtube && meta.youtubeLength) entry.youtubeLength = String(meta.youtubeLength);
       if (isGuided) {
         entry.number = numberMap.get(meta.slug) ?? '';
         entry.goal = meta.goal ?? '';

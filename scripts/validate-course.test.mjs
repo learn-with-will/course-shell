@@ -158,6 +158,37 @@ describe('validateCourse', () => {
     );
   });
 
+  const withFrontMatter = (extra) => (dir) => {
+    const file = join(dir, 'content', 'lessons', 'what-is-guided.md');
+    const content = readFileSync(file, 'utf8');
+    writeFileSync(file, content.replace('requires: []', `requires: []\n${extra}`));
+  };
+
+  it('V7b: accepts a youtube id with an m:ss length', () => {
+    withTempCourse(withFrontMatter('youtube: aB3_x-9Kq0Z\nyoutubeLength: "3:10"'), (dir) => {
+      const res = validateCourse(dir, { strict: true });
+      assert.equal(res.errors.length, 0, `Expected 0 errors, got: ${res.errors.join(', ')}`);
+    });
+  });
+
+  it('V7c: fails if youtube is not an 11-character video id', () => {
+    withTempCourse(withFrontMatter('youtube: https://youtu.be/aB3_x-9Kq0Z'), (dir) => {
+      const res = validateCourse(dir, { strict: true });
+      assert.ok(
+        res.errors.some((e) => e.includes('is not a YouTube video id')),
+        `Expected youtube id error, got: ${res.errors.join(', ')}`,
+      );
+    });
+  });
+
+  it('V7d: fails if youtubeLength is set without youtube, or is not m:ss', () => {
+    withTempCourse(withFrontMatter('youtubeLength: 190s'), (dir) => {
+      const res = validateCourse(dir, { strict: true });
+      assert.ok(res.errors.some((e) => e.includes('youtubeLength: set youtube too')), res.errors.join(', '));
+      assert.ok(res.errors.some((e) => e.includes('must be m:ss')), res.errors.join(', '));
+    });
+  });
+
   it('V8: fails if sections are missing or out of order according to kind', () => {
     withTempCourse(
       (dir) => {
